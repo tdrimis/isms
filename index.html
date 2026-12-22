@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>財團法人台灣設計研究院｜ISMS 內網驗證系統</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #e8f0fe;
+      --accent: #0f766e;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* Sidebar */
+    aside {
+      width: 300px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .brand {
+      padding: 20px;
+      background: var(--primary);
+      color: white;
+    }
+    .brand h1 { font-size: 16px; line-height: 1.4; }
+    .brand p { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+    .search-box { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--primary); }
+    nav { flex: 1; overflow-y: auto; padding: 12px; }
+    .nav-group { margin-bottom: 16px; }
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 4px 8px;
+      letter-spacing: 0.5px;
+    }
+    .nav-item {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      margin-bottom: 2px;
+      transition: background 0.15s;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      font-weight: 600;
+    }
+    .b-l1 { background: #fef3c7; color: #92400e; }
+    .b-l2 { background: #dbeafe; color: #1e40af; }
+    .b-l3 { background: #dcfce7; color: #166534; }
+    /* Main Content */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 48px;
+    }
+    .doc-container { max-width: 960px; margin: 0 auto; }
+    .doc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .doc-header {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .doc-title { font-size: 24px; color: var(--primary); margin-bottom: 12px; }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .meta-table th, .meta-table td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .meta-table th { background: var(--bg); color: var(--muted); width: 15%; }
+    .meta-table td { width: 35%; font-weight: 500; }
+    .section { margin-bottom: 24px; }
+    .section h3 {
+      font-size: 16px;
+      color: var(--primary);
+      margin-bottom: 10px;
+      padding-left: 10px;
+      border-left: 4px solid var(--accent);
+    }
+    .section p, .section li {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #334155;
+    }
+    .section ul { padding-left: 20px; }
+    .link-chip {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      margin: 4px 6px 4px 0;
+      cursor: pointer;
+      border: 1px solid #bfdbfe;
+      transition: all 0.15s;
+    }
+    .link-chip:hover {
+      background: var(--primary);
+      color: white;
+    }
+    .soa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    .soa-table th, .soa-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+    .soa-table th { background: var(--primary); color: white; text-align: left; }
+    .soa-table tr:nth-child(even) { background: #f8fafc; }
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .stat-card .num { font-size: 28px; font-weight: 700; color: var(--primary); }
+    .stat-card .label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .alert-box {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      padding: 12px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #92400e;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <aside>
+    <div class="brand">
+      <h1>台灣設計研究院</h1>
+      <p>ISMS 資訊安全管理系統（內網驗證版）</p>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜尋文件編號、名稱或關鍵字..." oninput="renderSidebar()" />
+    </div>
+    <nav id="sidebarNav"></nav>
+  </aside>
+
+  <main>
+    <div class="doc-container" id="mainContent"></div>
+  </main>
+
+  <script>
+    const docs = [
+      {
+        id: "home",
+        group: "總覽與稽核入口",
+        level: "",
+        code: "HOME",
+        title: "ISMS 驗證導覽首頁",
+        version: "2026",
+        date: "內網專用",
+        summary: "歡迎檢視財團法人台灣設計研究院 ISMS 資訊安全管理系統。本系統提供一階適用性聲明書（SoA）、二階作業標準與三階管理辦法之雙向超連結勾稽，供驗證委員查核使用。",
+        isHome: true
+      },
+      // 一階
+      {
+        id: "ISMS-1-00002",
+        group: "一階：政策與聲明書",
+        level: "一階",
+        badgeClass: "b-l1",
+        code: "ISMS-1-00002",
+        title: "適用性聲明書 (SoA)",
+        version: "V1.0",
+        date: "2023-07-19",
+        summary: "彙整本院對各項控制措施的適用性判斷與對應文件索引，點擊後方連結可直接跳轉至對應二、三階文件。",
+        isSoA: true,
+        links: ["ISMS-2-00001", "ISMS-2-00002", "ISMS-2-00003", "ISMS-2-00004", "ISMS-2-00005", "ISMS-2-00006", "ISMS-2-00007"]
+      },
+      // 二階
+      {
+        id: "ISMS-2-00001",
+        group: "二階：作業標準",
+        level: "二階",
+        badgeClass: "b-l2",
+        code: "ISMS-2-00001",
+        title: "資訊安全組織及管理審查作業標準",
+        version: "V1.1",
+        date: "2025-05-12",
+        summary: "律定資安管理委員會組織職掌，並規定至少每年定期召開管理審查會議及執行組織全景分析，審查結果與矯正事項依相關辦法辦理。",
+        points: [
+          "召集人須由院長、副院長或前述兩者指定之主管擔任。",
+          "每年至少召開一次管理審查會議，必要時得召開臨時會議。",
+          "會議決議事項需執行矯正者，依「矯正措施管理作業辦法」辦理。"
+        ],
+        links: ["ISMS-2-00002", "ISMS-3-21001"]
+      },
+      {
+        id: "ISMS-2-00002",
+        group: "二階：作業標準",
+        level: "二階",
+        badgeClass: "b-l2",
+        code: "ISMS-2-00002",
+        title: "文件與紀錄管理作業標準",
+        version: "V1.0",
+        date: "2023-05-23",
+        summary: "規定本院一至四階文件的書寫格式、編碼原則（ISMS-X-XXXXX）、制定修訂廢止流程，以及紀錄保存與調閱管制。",
+        points: [
+          "一、二階編碼：ISMS-[層級]-[流水號5碼]；三、四階編碼：ISMS-[層級]-[所屬二階代碼3碼][流水號2碼]。",
+          "所有文件以核准日期為生效日期，電子檔由文件管制組發行於系統並留存軌跡。",
+          "員工離職前須繳回敏感等級以上文件，並取消文件管理系統存取權。"
+        ],
+        links: ["ISMS-2-00001", "ISMS-2-00003"]
+      },
+      {
+        id: "ISMS-2-00003",
+        group: "二階：作業標準",
+        level: "二階",
+        badgeClass: "b-l2",
+        code: "ISMS-2-00003",
+        title: "資產管理作業標準",
+        version: "V1.3",
+        date: "2025-07-23",
+        summary: "律定資訊資產分類、資產價值評估（機密性、完整性、可用性取最大值）、資訊機密等級分級（公開、內部使用、敏感、密）及安全標示規則。",
+        points: [
+          "資產價值評估為 4 分者，為本院關鍵性資訊資產。",
+          "敏感及密級電子資料於傳輸或儲存時，應使用密碼學技術加以保護。",
+          "不得使用對國家資通安全具有直接或間接危害風險之資通系統、服務或設備。"
+        ],
+        links: ["ISMS-2-00002", "ISMS-2-00006", "ISMS-3-20301"]
+      },
+      {
+        id: "ISMS-2-00004",
+        group: "二階：作業標準",
+        level: "二階",
+        badgeClass: "b-l2",
+        code: "ISMS-2-00004",
+        title: "風險評鑑作業標準",
+        version: "V1.1",
+        date: "2025-07-23",
+        summary: "定義內外部議題（含氣候變遷）、關注方期望、資安情資評估，以及每年至少一次針對資產項目清冊中重要等級 4 分及重大情境進行風險評鑑。",
+        points: [
+          "風險等級依「發生可能性」與「影響程度（C/I/A最大值）」對照矩陣計算。",
+          "需實施控制措施者，應於三個月內完成改善作業（特殊大型項目提報管理審查會議）。",
+          "風險處理追蹤結果於管理審查會議中報告。"
+        ],
+        links: ["ISMS-2-00001", "ISMS-2-00003"]
+      },
+      {
+        id: "ISMS-2-00005",
+        group: "二階：作業標準",
+        level: "二階",
+        badgeClass: "b-l2",
+        code: "ISMS-2-00005",
+        title: "人力資源安全管理作業標準",
+        version: "V1.0",
+        date: "2023-05-23",
+        summary: "規範人員聘用前篩選、保密合約簽署、資安教育訓練時數要求、員工獎懲及人員異動／離職移交程序。",
+        points: [
+          "資通安全專責人員每年至少 12 小時專業課程；一般使用者及主管每年至少 3 小時通識教育訓練。",
+          "員工離職或異動生效前，應取消或調整其相關資訊系統與遠端存取權限。"
+        ],
+        links: ["ISMS-2-00003", "ISMS-3-20701"]
+      },
+      {
+        id: "ISMS-2-00006",
+        group: "二階：作業標準",
+        level: "二階",
+        badgeClass: "b-l2",
+        code: "ISMS-2-00006",
+        title: "實體環境安全管理作業標準",
+        version: "V1.2",
+        date: "2025-06-25",
+        summary: "規範安全周界、門禁與影像監視稽核紀錄留存、機房溫濕度控管（18°C～25°C、40%～70%）、訪客登記及基礎設施多重備援。",
+        points: [
+          "門禁系統與影像監視系統（CCTV）稽核存底皆須留存 90 天，並設定系統時間同步。",
+          "門禁或指紋辨識紀錄每季由權責單位確認異常情況，填寫「紀錄監視檢查表」。"
+        ],
+        links: ["ISMS-2-00003"]
+      },
+      // 三階
+      {
+        id: "ISMS-3-20301",
+        group: "三階：管理辦法",
+        level: "三階",
+        badgeClass: "b-l3",
+        code: "ISMS-3-20301",
+        title: "可移除式媒體管理辦法",
+        version: "V1.0",
+        date: "2023-05-29",
+        summary: "管理本院 USB 隨身碟、記憶卡、可攜式硬碟、光碟片等可移除式媒體，防止資料外洩或遺失。",
+        points: [
+          "可移除式媒體應僅限公務使用並妥善保管。",
+          "若發生遺失或遭竊致重大影響時，應依資訊安全事故管理標準回報處理。"
+        ],
+        links: ["ISMS-2-00003"]
+      },
+      {
+        id: "ISMS-3-20701",
+        group: "三階：管理辦法",
+        level: "三階",
+        badgeClass: "b-l3",
+        code: "ISMS-3-20701",
+        title: "使用者帳號管理辦法",
+        version: "V1.0",
+        date: "2023-05-29",
+        summary: "規定使用者帳號註冊、命名、最小權限原則、特殊權限帳號管理、身分鑑別及定期審查機制。",
+        points: [
+          "每個帳號限單一人員使用，命名不得與工作職務相關連。",
+          "系統/服務管理員應至少每 6 個月審查帳號及權限一次，並留存紀錄。",
+          "離職、合約到期或異動時，應於生效時間前取消或調整所有權限。"
+        ],
+        links: ["ISMS-2-00005", "ISMS-3-20704", "ISMS-3-20705"]
+      },
+      {
+        id: "ISMS-3-20704",
+        group: "三階：管理辦法",
+        level: "三階",
+        badgeClass: "b-l3",
+        code: "ISMS-3-20704",
+        title: "遠距作業管理辦法",
+        version: "V1.0",
+        date: "2023-05-29",
+        summary: "規範非於本院內部場所進行遠距存取作業之申請、安全加密管道與監控要求。",
+        points: [
+          "應透過 VPN 或跳板機（jump server）等安全網路加密機制管道連線。",
+          "重要系統之遠端連線應留存連線紀錄或進行監控。"
+        ],
+        links: ["ISMS-3-20701"]
+      },
+      {
+        id: "ISMS-3-20705",
+        group: "三階：管理辦法",
+        level: "三階",
+        badgeClass: "b-l3",
+        code: "ISMS-3-20705",
+        title: "電子郵件管理辦法",
+        version: "V1.0",
+        date: "2023-05-29",
+        summary: "規範公務電子郵件帳號申請、使用安全注意事項、附件加密傳送及郵件對外傳遞紀錄保存。",
+        points: [
+          "機敏性資料如須以郵件傳送，附件應進行壓縮檔加密，並另行告知解壓縮密碼。",
+          "郵件對外傳遞紀錄應至少保留 6 個月。"
+        ],
+        links: ["ISMS-3-20701"]
+      },
+      {
+        id: "ISMS-3-20801",
+        group: "三階：管理辦法",
+        level: "三階",
+        badgeClass: "b-l3",
+        code: "ISMS-3-20801",
+        title: "軟體開發作業管理辦法",
+        version: "V1.0",
+        date: "2023-05-29",
+        summary: "規範本院資訊服務及系統之開發安全與委外開發安全程序。",
+        points: [
+          "部署上線後應通知 PM 確認營運系統正常運作。",
+          "資安同仁應持續監視營運系統並存錄重要事故。"
+        ],
+        links: ["ISMS-3-21301"]
+      },
+      {
+        id: "ISMS-3-21001",
+        group: "三階：管理辦法",
+        level: "三階",
+        badgeClass: "b-l3",
+        code: "ISMS-3-21001",
+        title: "矯正措施管理作業辦法",
+        version: "V1.0",
+        date: "2023-05-29",
+        summary: "確保針對現在或潛在不合格事項採取有效對策，防止類似問題再發生，達到持續改善。",
+        points: [
+          "內部稽核組發現不符合事項時，要求受稽單位提出矯正措施。",
+          "追蹤矯正措施執行進度並確認改善結果符合目標。"
+        ],
+        links: ["ISMS-2-00001"]
+      },
+      {
+        id: "ISMS-3-21301",
+        group: "三階：管理辦法",
+        level: "三階",
+        badgeClass: "b-l3",
+        code: "ISMS-3-21301",
+        title: "變更管理作業管理辦法",
+        version: "V1.0",
+        date: "2023-05-29",
+        summary: "確保硬體、軟體、系統元件及服務等重要變更受到控管，維持作業環境穩定。",
+        points: [
+          "評估變更衝擊與復原方式，預估超過兩個月以上的變更應另以專案方式進行。",
+          "重大變更前應執行系統與資料備份，變更後應進行測試並持續監控。"
+        ],
+        links: ["ISMS-3-20801"]
+      }
+    ];
+
+    const soaRows = [
+      { ctrl: "A.5.1.1 / A.5.1.2", name: "資訊安全政策與審查", target: "ISMS-2-00001", label: "資訊安全組織及管理審查作業標準" },
+      { ctrl: "A.6.1.1 / A.6.1.2", name: "資訊安全角色權責與職務區隔", target: "ISMS-2-00001", label: "資訊安全組織及管理審查作業標準" },
+      { ctrl: "A.6.2.2", name: "遠距工作", target: "ISMS-3-20704", label: "遠距作業管理辦法" },
+      { ctrl: "A.7.1 / A.7.2 / A.7.3", name: "人力資源安全（篩選、訓練、離職）", target: "ISMS-2-00005", label: "人力資源安全管理作業標準" },
+      { ctrl: "A.8.1 / A.8.2", name: "資產清冊、資訊分級與標示", target: "ISMS-2-00003", label: "資產管理作業標準" },
+      { ctrl: "A.8.3.1", name: "可移除式媒體之管理", target: "ISMS-3-20301", label: "可移除式媒體管理辦法" },
+      { ctrl: "A.9.2 / A.9.3", name: "使用者註冊、權限審查與密碼管理", target: "ISMS-3-20701", label: "使用者帳號管理辦法" },
+      { ctrl: "A.11.1 / A.11.2", name: "實體安全周界、門禁與環境威脅", target: "ISMS-2-00006", label: "實體環境安全管理作業標準" },
+      { ctrl: "A.12.1.1", name: "文件化運作程序", target: "ISMS-2-00002", label: "文件與紀錄管理作業標準" },
+      { ctrl: "A.12.1.2 / A.14.2.2", name: "變更管理控制程序", target: "ISMS-3-21301", label: "變更管理作業管理辦法" },
+      { ctrl: "A.13.2.3", name: "電子傳訊（郵件安全）", target: "ISMS-3-20705", label: "電子郵件管理辦法" }
+    ];
+
+    let activeId = "home";
+
+    function renderSidebar() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const nav = document.getElementById("sidebarNav");
+      nav.innerHTML = "";
+      const groups = [...new Set(docs.map(d => d.group))];
+
+      groups.forEach(group => {
+        const items = docs.filter(d => d.group === group && (
+          !q ||
+          d.code.toLowerCase().includes(q) ||
+          d.title.toLowerCase().includes(q) ||
+          d.summary.toLowerCase().includes(q)
+        ));
+        if (items.length === 0) return;
+
+        const gDiv = document.createElement("div");
+        gDiv.className = "nav-group";
+        gDiv.innerHTML = `<div class="nav-group-title">${group}</div>`;
+
+        items.forEach(item => {
+          const el = document.createElement("a");
+          el.className = "nav-item" + (item.id === activeId ? " active" : "");
+          const badge = item.level ? `<span class="badge ${item.badgeClass}">${item.level}</span>` : "";
+          el.innerHTML = `${badge}${item.code !== "HOME" ? item.code + " " : ""}${item.title}`;
+          el.onclick = () => selectDoc(item.id);
+          gDiv.appendChild(el);
+        });
+        nav.appendChild(gDiv);
+      });
+    }
+
+    function selectDoc(id) {
+      activeId = id;
+      renderSidebar();
+      renderMain();
+      document.querySelector("main").scrollTop = 0;
+    }
+
+    function renderMain() {
+      const doc = docs.find(d => d.id === activeId);
+      const container = document.getElementById("mainContent");
+
+      if (doc.isHome) {
+        container.innerHTML = `
+          <div class="doc-card">
+            <div class="doc-header">
+              <div class="doc-title">ISMS 資訊安全管理系統 — 驗證導覽首頁</div>
+              <p style="color:var(--muted); font-size:14px;">${doc.summary}</p>
+            </div>
+            <div class="home-grid">
+              <div class="stat-card"><div class="num">1</div><div class="label">一階文件（SoA 總綱樞紐）</div></div>
+              <div class="stat-card"><div class="num">6</div><div class="label">二階作業標準（核心程序）</div></div>
+              <div class="stat-card"><div class="num">7</div><div class="label">三階管理辦法（細部作業）</div></div>
+            </div>
+            <div class="alert-box">
+              <strong>💡 驗證委員快速查核提示：</strong>點擊下方「一階：適用性聲明書 (SoA)」可從 ISO 控制措施直接跳轉至對應的二、三階文件；每份文件底部皆設有「相關呼應與勾稽文件」按鈕，可雙向切換。
+            </div>
+            <div class="section">
+              <h3>快速進入核心樞紐</h3>
+              <span class="link-chip" onclick="selectDoc('ISMS-1-00002')">📄 ISMS-1-00002 適用性聲明書 (SoA)</span>
+              <span class="link-chip" onclick="selectDoc('ISMS-2-00001')">📘 ISMS-2-00001 組織及管理審查</span>
+              <span class="link-chip" onclick="selectDoc('ISMS-2-00003')">📘 ISMS-2-00003 資產管理作業標準</span>
+              <span class="link-chip" onclick="selectDoc('ISMS-2-00004')">📘 ISMS-2-00004 風險評鑑作業標準</span>
+              <span class="link-chip" onclick="selectDoc('ISMS-3-20701')">📗 ISMS-3-20701 使用者帳號管理辦法</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const linksHtml = (doc.links || []).map(lid => {
+        const target = docs.find(d => d.id === lid);
+        if (!target) return "";
+        return `<span class="link-chip" onclick="selectDoc('${target.id}')">${target.level}｜${target.code} ${target.title}</span>`;
+      }).join("");
+
+      const pointsHtml = doc.points
+        ? `<div class="section"><h3>核心管制重點</h3><ul>${doc.points.map(p => `<li>${p}</li>`).join("")}</ul></div>`
+        : "";
+
+      const soaHtml = doc.isSoA
+        ? `<div class="section">
+            <h3>ISO 控制措施與文件勾稽對照表</h3>
+            <table class="soa-table">
+              <thead><tr><th style="width:20%">控制措施編號</th><th style="width:35%">控制措施項目</th><th style="width:45%">對應文件（點擊直接跳轉）</th></tr></thead>
+              <tbody>
+                ${soaRows.map(r => `
+                  <tr>
+                    <td><strong>${r.ctrl}</strong></td>
+                    <td>${r.name}</td>
+                    <td><span class="link-chip" onclick="selectDoc('${r.target}')">${r.target} ${r.label}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`
+        : "";
+
+      container.innerHTML = `
+        <div class="doc-card">
+          <div class="doc-header">
+            <div class="doc-title">${doc.title}</div>
+            <table class="meta-table">
+              <tr><th>文件編號</th><td>${doc.code}</td><th>階層類別</th><td>${doc.level}</td></tr>
+              <tr><th>目前版本</th><td>${doc.version}</td><th>發行／修訂日</th><td>${doc.date}</td></tr>
+            </table>
+          </div>
+          <div class="section">
+            <h3>文件摘要</h3>
+            <p>${doc.summary}</p>
+          </div>
+          ${pointsHtml}
+          ${soaHtml}
+          <div class="section">
+            <h3>🔗 相關呼應與勾稽文件（點擊跳轉）</h3>
+            <div>${linksHtml || "<p style='color:var(--muted)'>無額外勾稽連結</p>"}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    renderSidebar();
+    renderMain();
+  </script>
+</body>
+</html>
